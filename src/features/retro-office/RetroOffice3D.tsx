@@ -6843,7 +6843,9 @@ export function RetroOffice3D({
               className="inline-flex items-center gap-2 rounded-full border border-amber-900/25 bg-black/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-amber-100 transition-colors hover:border-amber-500/35 hover:text-white"
             >
               <Users className="h-3.5 w-3.5" />
-              <span>{agents.length}</span>
+              <span>
+                {agents.filter((a) => !("role" in a && a.role === "janitor")).length}
+              </span>
               <span className="hidden sm:inline">وكلاء</span>
             </button>
           </div>
