@@ -1861,17 +1861,33 @@ function useAgentTick(
                           }
                         : (deskPos ?? { x: sx, y: sy })
             : { x: sx, y: sy };
+        // An agent held at its desk starts at the desk instead of walking in
+        // from a random spawn tile (spawn tiles can land inside furniture,
+        // which leaves the agent stranded at the entrance).
+        const deskSpawn =
+          !explicitMeetingHold &&
+          !explicitGymHold &&
+          !explicitSmsBoothHold &&
+          !explicitPhoneBoothHold &&
+          !explicitQaHold &&
+          !explicitGithubHold &&
+          deskPos
+            ? deskPos
+            : null;
+        const startX = deskSpawn ? deskSpawn.x : sx;
+        const startY = deskSpawn ? deskSpawn.y : sy;
         ns = {
-          x: sx,
-          y: sy,
+          x: startX,
+          y: startY,
           targetX: initialTarget.x,
           targetY: initialTarget.y,
-          path: planPath(sx, sy, initialTarget.x, initialTarget.y),
+          path: deskSpawn ? [] : planPath(startX, startY, initialTarget.x, initialTarget.y),
           frame: 0,
           walkSpeed: WALK_SPEED * (0.7 + Math.random() * 0.6),
           phaseOffset: Math.random() * Math.PI * 2,
-          state:
-            effectiveStatus === "working" &&
+          state: deskSpawn
+            ? "sitting"
+            : effectiveStatus === "working" &&
             (explicitMeetingHold ||
               explicitGymHold ||
               explicitSmsBoothHold ||
