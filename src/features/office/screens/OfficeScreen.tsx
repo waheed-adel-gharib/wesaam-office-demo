@@ -4129,10 +4129,31 @@ export function OfficeScreen({
   const focusedRemoteChatState = focusedRemoteChatTarget
     ? (remoteChatByAgentId[focusedRemoteChatTarget.id] ?? EMPTY_REMOTE_CHAT_SESSION)
     : null;
-  const allVisibleAgents = useMemo(
-    () => [...officeAgents, ...remoteOfficeAgents],
-    [officeAgents, remoteOfficeAgents],
-  );
+  // The demo office is never shown empty: these placeholders stand in until
+  // the gateway handshake delivers the same agents (identical ids), so the
+  // room looks complete from the first frame and simply gains live status
+  // when the connection lands.
+const DEMO_PLACEHOLDER_AGENTS: OfficeAgent[] = [
+  { id: "demo-orchestrator", name: "سامي", subtitle: "مدير", status: "idle", color: "#f2c14e", item: "desk" },
+  { id: "demo-marketing", name: "كريم", subtitle: "تسويق", status: "idle", color: "#7dd3a0", item: "desk" },
+  { id: "demo-content", name: "عمر", subtitle: "محتوى", status: "idle", color: "#8fb8ff", item: "desk" },
+  { id: "demo-sales", name: "سيد", subtitle: "مبيعات", status: "idle", color: "#f08fb0", item: "desk" },
+  { id: "demo-support", name: "أحمد", subtitle: "خدمة عملاء", status: "idle", color: "#c9a6ff", item: "desk" },
+  { id: "demo-design", name: "منى", subtitle: "تصميم", status: "idle", color: "#6fd6d0", item: "desk" },
+  { id: "demo-office", name: "محمد", subtitle: "مكتب", status: "idle", color: "#ffb37a", item: "desk" },
+  { id: "demo-assistant", name: "هالة", subtitle: "مساعد", status: "idle", color: "#9be36f", item: "desk" },
+  { id: "demo-finance", name: "علي", subtitle: "مالية", status: "idle", color: "#ffd166", item: "desk" },
+];
+
+  const allVisibleAgents = useMemo(() => {
+    const merged = [...officeAgents, ...remoteOfficeAgents];
+    if (merged.length >= DEMO_PLACEHOLDER_AGENTS.length) return merged;
+    const have = new Set(merged.map((agent) => agent.id));
+    const placeholders = DEMO_PLACEHOLDER_AGENTS.filter(
+      (agent) => !have.has(agent.id),
+    );
+    return [...merged, ...placeholders];
+  }, [officeAgents, remoteOfficeAgents]);
   const remoteOfficeVisible =
     remoteOfficeEnabled &&
     (remoteOfficeSourceKind === "presence_endpoint"

@@ -6669,7 +6669,7 @@ export function RetroOffice3D({
               }}
             />
           </div>
-          <div style={{ fontSize: 12, opacity: 0.6 }}>لحظات ويكون المكتب جاهز</div>
+          <div style={{ fontSize: 12, opacity: 0.6 }}>أول فتحة بتاخد وقت أطول شوية، بعد كده بيفتح على طول</div>
           <style>{`@keyframes officeLoadingSlide { 0% { transform: translateX(-100%);} 100% { transform: translateX(350%);} }`}</style>
         </div>
       ) : null}

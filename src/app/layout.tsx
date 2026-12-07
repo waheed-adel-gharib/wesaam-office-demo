@@ -43,6 +43,7 @@ export default function RootLayout({
       <body className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}>
         <div id="boot-splash" aria-hidden="true">
           <div className="boot-splash-text">بنجهّز المكتب...</div>
+          <div className="boot-splash-sub">أول فتحة بتاخد وقت أطول شوية</div>
           <div className="boot-splash-bar">
             <span />
           </div>
