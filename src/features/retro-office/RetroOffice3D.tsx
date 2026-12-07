@@ -6663,9 +6663,7 @@ export function RetroOffice3D({
               }}
             />
           </div>
-          <div style={{ fontSize: 12, opacity: 0.6 }}>
-            Preparing the office, one moment...
-          </div>
+          <div style={{ fontSize: 12, opacity: 0.6 }}>لحظات ويكون المكتب جاهز</div>
           <style>{`@keyframes officeLoadingSlide { 0% { transform: translateX(-100%);} 100% { transform: translateX(350%);} }`}</style>
         </div>
       ) : null}

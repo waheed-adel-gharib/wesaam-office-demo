@@ -1225,7 +1225,9 @@ export function OfficeScreen({
     voiceId: voiceRepliesPreference.voiceId,
     speed: voiceRepliesPreference.speed,
   });
-  const showOnboardingWizard = showOnboarding || forceShowOnboarding;
+  // The public demo opens straight onto the office: no welcome wizard, no
+  // gateway talk. The wizard stays reachable from Settings.
+  const showOnboardingWizard = false && (showOnboarding || forceShowOnboarding);
   const handleOpenOnboarding = useCallback(() => {
     resetOnboarding();
     setCompanyCreatedSignal(0);

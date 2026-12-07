@@ -3,7 +3,7 @@ import { Bebas_Neue, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hermes3D — ديمو",
+  title: "WESAAM GLOBAL SOLUTIONS",
   description: "Focused operator studio for the Hermes gateway.",
 };
 
@@ -46,7 +46,6 @@ export default function RootLayout({
           <div className="boot-splash-bar">
             <span />
           </div>
-          <div className="boot-splash-sub">Preparing the office, one moment...</div>
         </div>
         <main className="h-screen w-screen overflow-hidden bg-background">{children}</main>
       </body>
