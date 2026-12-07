@@ -912,7 +912,6 @@ function useAgentTick(
   const renderAgentsRef = useRef<RenderAgent[]>([]);
   const renderAgentLookupRef = useRef<Map<string, RenderAgent>>(new Map());
   const deskByAgentRef = useRef<Map<string, number>>(new Map());
-  const debugInstanceIdRef = useRef(Math.random().toString(36).slice(2, 7));
   const gymByAgentRef = useRef<Map<string, number>>(new Map());
   const qaByAgentRef = useRef<Map<string, number>>(new Map());
   const stickyUntilRef = useRef<Map<string, number>>(new Map());
@@ -1127,16 +1126,6 @@ function useAgentTick(
           nextQaRef.current % Math.max(qaLabStations.length, 1),
         );
         nextQaRef.current += 1;
-      }
-      if (typeof globalThis !== "undefined") {
-        const g = globalThis as unknown as Record<string, any>;
-        g.__officeDebug = g.__officeDebug || {};
-        g.__officeDebug[debugInstanceIdRef.current] = {
-          agents: agents.length,
-          desks: deskLocations.length,
-          map: Array.from(deskByAgentRef.current.entries()),
-          ids: agents.map((a) => a.id),
-        };
       }
       const explicitDeskHold =
         Boolean(deskHoldByAgentId[agent.id]) || deskByAgentRef.current.has(agent.id);

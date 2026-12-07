@@ -351,7 +351,7 @@ export function astar(
 
 export const getDeskLocations = (items: FurnitureItem[]) =>
   items
-    .filter((item) => item.type === "desk_cubicle")
+    .filter((item) => item.type === "desk_cubicle" || item.type === "executive_desk")
     .map((item) => ({ x: item.x + 40, y: item.y - 5 }));
 
 export const getMeetingSeatLocations = (items: FurnitureItem[]) => {
