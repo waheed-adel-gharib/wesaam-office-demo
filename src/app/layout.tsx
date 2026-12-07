@@ -41,6 +41,13 @@ export default function RootLayout({
         />
       </head>
       <body className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}>
+        <div id="boot-splash" aria-hidden="true">
+          <div className="boot-splash-text">بنجهّز المكتب...</div>
+          <div className="boot-splash-bar">
+            <span />
+          </div>
+          <div className="boot-splash-sub">Preparing the office, one moment...</div>
+        </div>
         <main className="h-screen w-screen overflow-hidden bg-background">{children}</main>
       </body>
     </html>
