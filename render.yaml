@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: wesaam-demo
+    name: wesaam-office
     runtime: node
     plan: free
     region: frankfurt
