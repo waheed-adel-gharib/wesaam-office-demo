@@ -2570,7 +2570,7 @@ export function RetroOffice3D({
   githubSkill = null,
   taskManagerEnabled = false,
   soundhermesEnabled = false,
-  officeTitle = "Luke Headquarters",
+  officeTitle = "WESAAM GLOBAL SOLUTIONS",
   officeTitleLoaded = false,
   remoteOfficeEnabled = false,
   remoteOfficeSourceKind = "presence_endpoint",
@@ -3305,8 +3305,22 @@ export function RetroOffice3D({
       if (!agentId) return;
       next[agentId] = index;
     });
+    // Seat every agent that has no explicit desk at the next free desk, so the
+    // whole roster starts at their own desk facing their monitor instead of
+    // gathering at the entrance.
+    const takenDesks = new Set<number>(Object.values(next));
+    const freeDesks = deskItems
+      .map((_, index) => index)
+      .filter((index) => !takenDesks.has(index));
+    const unseatedAgentIds = agents
+      .map((agent) => agent.id)
+      .filter((agentId) => !(agentId in next));
+    unseatedAgentIds.forEach((agentId, position) => {
+      const deskIndex = freeDesks[position];
+      if (typeof deskIndex === "number") next[agentId] = deskIndex;
+    });
     return next;
-  }, [deskAssignmentByDeskUid, deskItems]);
+  }, [agents, deskAssignmentByDeskUid, deskItems]);
   const janitorCleaningStops = useMemo(
     () => getJanitorCleaningStops(furniture),
     [furniture],
