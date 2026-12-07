@@ -132,6 +132,19 @@ export const AgentModel = memo(function AgentModel({
     const [wx, , wz] = toWorld(agent.x, agent.y);
     pos.current.set(wx, 0, wz);
     groupRef.current.position.lerp(pos.current, 0.15);
+    if (typeof globalThis !== "undefined") {
+      const g = globalThis as unknown as Record<string, any>;
+      g.__avatarPos = g.__avatarPos || {};
+      g.__avatarPos[agentId] = {
+        ax: Math.round(agent.x),
+        ay: Math.round(agent.y),
+        tx: +wx.toFixed(2),
+        tz: +wz.toFixed(2),
+        cx: +groupRef.current.position.x.toFixed(2),
+        cz: +groupRef.current.position.z.toFixed(2),
+        parent: groupRef.current.parent?.name || groupRef.current.parent?.type || "?",
+      };
+    }
 
     const targetY = agent.facing;
     let rotDelta = targetY - groupRef.current.rotation.y;
