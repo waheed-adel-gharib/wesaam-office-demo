@@ -6677,17 +6677,17 @@ export function RetroOffice3D({
                 {
                   key: "overview",
                   icon: <Maximize size={12} />,
-                  title: "Overview",
+                  title: "عام",
                 },
                 {
                   key: "frontDesk",
                   icon: <Monitor size={12} />,
-                  title: "Front desk",
+                  title: "الاستقبال",
                 },
                 {
                   key: "lounge",
                   icon: <Armchair size={12} />,
-                  title: "Lounge",
+                  title: "الصالة",
                 },
               ] as const
             ).map(({ key, icon, title }) => (
@@ -6732,7 +6732,7 @@ export function RetroOffice3D({
               className="rounded-xl border border-cyan-500/22 bg-[#09111a]/90 px-3 py-2 text-left shadow-lg backdrop-blur-sm transition-colors hover:border-cyan-300/40 hover:bg-[#0d1b28]/95"
             >
               <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-cyan-200/80">
-                Kanban board
+                لوحة المهام
               </div>
             </button>
           ) : null}
@@ -6838,7 +6838,7 @@ export function RetroOffice3D({
             >
               <Users className="h-3.5 w-3.5" />
               <span>{agents.length}</span>
-              <span className="hidden sm:inline">agents</span>
+              <span className="hidden sm:inline">وكلاء</span>
             </button>
           </div>
 
@@ -6847,10 +6847,10 @@ export function RetroOffice3D({
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-amber-500/70">
-                    Team roster
+                    فريق العمل
                   </div>
                   <div className="mt-1 text-sm font-semibold text-amber-100">
-                    Compact view for larger fleets.
+                    عرض مختصر للفريق
                   </div>
                 </div>
                 <button
@@ -8082,7 +8082,7 @@ export function RetroOffice3D({
                 <>
                   <span className="opacity-30">·</span>
                   <span className="text-amber-400/40">
-                    drag · scroll · space+drag · dbl-click
+                    اسحب · مرر · مسافة + سحب · دبل كليك
                   </span>
                 </>
               )}

@@ -31,7 +31,8 @@ function OfficeLoadingFallback() {
 }
 
 export default function OfficePage() {
-  const showHermesConsole = readDebugFlag(process.env.DEBUG);
+  // The public demo shows the office only: no developer event console.
+  const showHermesConsole = false;
 
   return (
     <AgentStoreProvider>

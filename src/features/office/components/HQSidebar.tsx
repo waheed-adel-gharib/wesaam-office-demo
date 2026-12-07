@@ -75,7 +75,7 @@ export function HQSidebar({
           aria-label={open ? "Collapse headquarters sidebar" : "Open headquarters sidebar"}
         >
           <span className="block leading-none [writing-mode:vertical-rl]">
-            {open ? "COLLAPSE HQ" : "OPEN HQ"}
+            {open ? "إغلاق المقر" : "المقر"}
           </span>
         </button>
 
@@ -88,7 +88,7 @@ export function HQSidebar({
           aria-label="Open marketplace"
         >
           <span className="block leading-none [writing-mode:vertical-rl]">
-            MARKETPLACE
+            المتجر
           </span>
         </button>
 
@@ -109,7 +109,7 @@ export function HQSidebar({
           aria-label="Open analytics sidebar"
         >
           <span className="block leading-none [writing-mode:vertical-rl]">
-            ANALYTICS
+            التحليلات
           </span>
         </button>
       </div>
@@ -122,7 +122,7 @@ export function HQSidebar({
         >
           <div className="border-b border-cyan-500/15 px-4 py-3">
             <div className="font-mono text-[10px] font-semibold tracking-[0.32em] text-cyan-300/80">
-              {analyticsOnly ? "ANALYTICS" : "HEADQUARTERS"}
+              {analyticsOnly ? "التحليلات" : "المقر"}
             </div>
             <div className="mt-1 font-mono text-[11px] text-white/45">
               {analyticsOnly
