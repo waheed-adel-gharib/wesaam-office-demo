@@ -2534,18 +2534,6 @@ function useAgentTick(
     const movedWithCollisions = applyAgentCollisionBumps({ agents: moved, now });
 
     renderAgentsRef.current = movedWithCollisions;
-    if (typeof globalThis !== "undefined") {
-      const g = globalThis as unknown as Record<string, any>;
-      g.__officeAgents = movedWithCollisions.map((a) => ({
-        id: a.id,
-        x: Math.round(a.x),
-        y: Math.round(a.y),
-        s: a.state,
-        t: a.interactionTarget ?? null,
-      }));
-      g.__officeDesks = deskLocations.map((d) => ({ x: d.x, y: d.y }));
-      g.__officeDeskMap = Array.from(deskByAgentRef.current.entries());
-    }
     const renderAgentLookup = renderAgentLookupRef.current;
     renderAgentLookup.clear();
     for (const agent of movedWithCollisions) {
