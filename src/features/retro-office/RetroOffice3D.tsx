@@ -1103,6 +1103,13 @@ function useAgentTick(
         assignedDeskIndex < Math.max(deskLocations.length, 1)
       ) {
         deskByAgentRef.current.set(agent.id, assignedDeskIndex);
+      } else if (deskLocations.length > 0) {
+        // Demo seating: give every agent without an explicit desk the next free
+        // desk, so the whole roster starts at its own desk facing the monitor.
+        const usedDesks = new Set(deskByAgentRef.current.values());
+        const freeDesk = deskLocations.findIndex((_, index) => !usedDesks.has(index));
+        if (freeDesk >= 0) deskByAgentRef.current.set(agent.id, freeDesk);
+        else deskByAgentRef.current.delete(agent.id);
       } else {
         deskByAgentRef.current.delete(agent.id);
       }
