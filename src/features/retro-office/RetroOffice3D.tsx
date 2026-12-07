@@ -2649,6 +2649,12 @@ function useAgentTick(
 // NEW IDEA 2 — CAMERA PRESETS
 // ============================================================
 
+/**
+ * Client demo: strip the developer/product chrome (adapter + gateway status,
+ * kanban shortcut, edit tools) so the office shows the company name only.
+ */
+const DEMO_CLEAN_UI = true;
+
 const AWAY_THRESHOLD_MS = 15 * 60 * 1000;
 const COMPACT_AGENT_BADGE_LIMIT = 6;
 
@@ -6725,7 +6731,7 @@ export function RetroOffice3D({
               </div>
             </button>
           ) : null}
-          {kanbanBoardItem ? (
+          {kanbanBoardItem && !DEMO_CLEAN_UI ? (
             <button
               type="button"
               onClick={() => openKanbanBoard(kanbanBoardItem)}
@@ -7805,8 +7811,10 @@ export function RetroOffice3D({
         </div>
       )}
 
-      {/* Toolbar — top right. */}
-      {!readOnly && !immersiveOverlayActive ? (
+      {/* Toolbar — top right. Hidden in the client demo: it carries internal
+          product wording (adapter name, gateway status) that is not for the
+          people looking at this office. */}
+      {!readOnly && !immersiveOverlayActive && !DEMO_CLEAN_UI ? (
         <div className="absolute top-3 right-3 flex items-center gap-2 z-20">
           {remoteOfficeEnabled &&
           (remoteOfficeSourceKind === "presence_endpoint"
@@ -7827,7 +7835,7 @@ export function RetroOffice3D({
               className="flex h-7 items-center justify-center gap-1 rounded-md border border-cyan-500/35 bg-[#071018]/92 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-200 transition-all backdrop-blur-sm hover:border-cyan-400/55 hover:text-white"
             >
               <UserPlus size={12} />
-              <span>Add</span>
+              <span>إضافة</span>
             </button>
           ) : null}
           {onRenderModeChange ? (
