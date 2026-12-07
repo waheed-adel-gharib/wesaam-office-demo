@@ -936,6 +936,34 @@ function useAgentTick(
       astar(fx, fy, tx, ty, getNavGrid()),
     [getNavGrid],
   );
+  // Desks block navigation, so a path aimed at the desk centre can fail. Try
+  // the target, then nearby tiles, and use the first path that exists so an
+  // agent still walks over and stands at its desk.
+  const planPathNear = useCallback(
+    (fx: number, fy: number, tx: number, ty: number) => {
+      const direct = planPath(fx, fy, tx, ty);
+      if (direct.length > 0) return direct;
+      const offsets: Array<[number, number]> = [
+        [0, 60],
+        [0, -60],
+        [60, 0],
+        [-60, 0],
+        [0, 90],
+        [0, -90],
+        [50, 50],
+        [-50, 50],
+        [50, -50],
+        [-50, -50],
+      ];
+      for (const [dx, dy] of offsets) {
+        const candidate = planPath(fx, fy, tx + dx, ty + dy);
+        if (candidate.length > 0) return candidate;
+      }
+      return direct;
+    },
+    [planPath],
+  );
+
   const pickRoamPoint = useCallback((agentId: string) => {
     if (isRemoteOfficeAgentId(agentId)) {
       return REMOTE_ROAM_POINTS[
@@ -1579,9 +1607,11 @@ function useAgentTick(
           ns.targetX = deskPos.x;
           ns.targetY = deskPos.y;
           if (targetChanged)
-            ns.path = planPath(existing.x, existing.y, deskPos.x, deskPos.y);
+            ns.path = planPathNear(existing.x, existing.y, deskPos.x, deskPos.y);
+          const standPoint =
+            ns.path.length > 0 ? ns.path[ns.path.length - 1] : deskPos;
           ns.state =
-            Math.hypot(existing.x - deskPos.x, existing.y - deskPos.y) < 15
+            Math.hypot(existing.x - standPoint.x, existing.y - standPoint.y) < 18
               ? "sitting"
               : "walking";
         } else if (effectiveStatus === "working") {
