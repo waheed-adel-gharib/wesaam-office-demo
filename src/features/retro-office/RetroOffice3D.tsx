@@ -910,7 +910,7 @@ function SceneReadySignal({
   useFrame(() => {
     if (doneRef.current) return;
     framesRef.current += 1;
-    if (framesRef.current < 8) return;
+    if (framesRef.current < 2) return;
     if (agentsRef.current.length >= minAgents) {
       doneRef.current = true;
       onReady();
