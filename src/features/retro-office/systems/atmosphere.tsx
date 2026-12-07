@@ -205,9 +205,12 @@ function DustMotes({
 export function SceneAtmosphere({
   config,
   remoteOfficeEnabled = true,
+  disableEnvironment = false,
 }: {
   config: GraphicsQualityConfig;
   remoteOfficeEnabled?: boolean;
+  /** Skip the HDRI sky (a ~1 MB decode + env map) on software renderers. */
+  disableEnvironment?: boolean;
 }) {
   const sunRef = useRef<THREE.DirectionalLight | null>(null);
   const apronConcrete = useMemo(
@@ -257,17 +260,24 @@ export function SceneAtmosphere({
       <fog attach="fog" args={["#c3cedb", 58, 165]} />
 
       {/* Sky + image-based lighting from the bundled CC0 HDRI. */}
-      <Suspense fallback={null}>
-        <Environment
-          files={OFFICE_ENVIRONMENT_HDR}
-          background
-          backgroundBlurriness={0.04}
-          backgroundIntensity={1}
-          environmentIntensity={0.55}
-          backgroundRotation={[0, Math.PI * 0.85, 0]}
-          environmentRotation={[0, Math.PI * 0.85, 0]}
-        />
-      </Suspense>
+      {disableEnvironment ? (
+        <>
+          <color attach="background" args={["#c3cedb"]} />
+          <ambientLight intensity={0.6} />
+        </>
+      ) : (
+        <Suspense fallback={null}>
+          <Environment
+            files={OFFICE_ENVIRONMENT_HDR}
+            background
+            backgroundBlurriness={0.04}
+            backgroundIntensity={1}
+            environmentIntensity={0.55}
+            backgroundRotation={[0, Math.PI * 0.85, 0]}
+            environmentRotation={[0, Math.PI * 0.85, 0]}
+          />
+        </Suspense>
+      )}
 
       {/* Sky/ground bounce fill. */}
       <hemisphereLight args={["#cfe0f4", "#8a6b4d", 0.38]} />

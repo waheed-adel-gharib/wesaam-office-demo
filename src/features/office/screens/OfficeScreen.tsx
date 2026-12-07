@@ -4586,6 +4586,7 @@ export function OfficeScreen({
         ) : (
         <SceneErrorBoundary onError={handleSceneCrash}>
         <RetroOffice3D
+          onPerformanceFallback={handleSceneCrash}
           agents={allVisibleAgents}
           storageNamespace={activeFloor.id}
           layoutPreset="office"

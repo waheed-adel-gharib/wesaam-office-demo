@@ -239,6 +239,7 @@ import {
 } from "@/features/retro-office/systems/atmosphere";
 import {
   getGraphicsQualityConfig,
+  detectSoftwareWebGL,
   isSoftwareWebGLRenderer,
   resolveInitialGraphicsQuality,
   loadStoredGraphicsQuality,
@@ -824,6 +825,59 @@ const ReadOnlyFurnitureClone = memo(function ReadOnlyFurnitureClone({
     </Suspense>
   );
 });
+
+/**
+ * Watches the real frame rate of the 3D scene. If this machine cannot hold a
+ * usable frame rate (software rasterizers, very old GPUs), it reports once so
+ * the office can drop to the 2D view instead of freezing or crashing.
+ */
+function PerfWatchdog({
+  enabled,
+  onSlow,
+  minFps = 20,
+  warmupSeconds = 3,
+  windowSeconds = 2,
+}: {
+  enabled: boolean;
+  onSlow?: () => void;
+  minFps?: number;
+  warmupSeconds?: number;
+  windowSeconds?: number;
+}) {
+  const framesRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const doneRef = useRef(false);
+
+  const report = useCallback(() => {
+    if (!enabled || doneRef.current) return;
+    const seconds = elapsedRef.current - warmupSeconds;
+    if (seconds < windowSeconds * 0.5) return;
+    const fps = framesRef.current / seconds;
+    doneRef.current = true;
+    if (fps < minFps) onSlow?.();
+  }, [enabled, minFps, onSlow, warmupSeconds, windowSeconds]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    // Safety net for a loop that stalls completely: no frames, no fps sample.
+    const timer = window.setTimeout(() => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      onSlow?.();
+    }, (warmupSeconds + windowSeconds * 2) * 1000);
+    return () => window.clearTimeout(timer);
+  }, [enabled, onSlow, warmupSeconds, windowSeconds]);
+
+  useFrame((_, delta) => {
+    if (!enabled || doneRef.current) return;
+    elapsedRef.current += delta;
+    if (elapsedRef.current < warmupSeconds) return;
+    framesRef.current += 1;
+    if (elapsedRef.current >= warmupSeconds + windowSeconds) report();
+  });
+
+  return null;
+}
 
 function AdaptiveDprController({ maxDpr: maxDprCap = 1.5 }: { maxDpr?: number }) {
   const { gl, setDpr } = useThree();
@@ -2657,6 +2711,7 @@ export function RetroOffice3D({
   onOpenOnboarding,
   renderMode = "3d",
   onRenderModeChange,
+  onPerformanceFallback,
   atmAnalytics = null,
   feedEvents = EMPTY_FEED_EVENTS,
   gatewayStatus = "disconnected",
@@ -2775,6 +2830,8 @@ export function RetroOffice3D({
   onOpenOnboarding?: () => void;
   renderMode?: OfficeRenderMode;
   onRenderModeChange?: (mode: OfficeRenderMode) => void;
+  /** Called when the 3D scene renders too slowly to be usable on this machine. */
+  onPerformanceFallback?: () => void;
   atmAnalytics?: OfficeUsageAnalyticsParams | null;
   feedEvents?: FeedEvent[];
   gatewayStatus?: string;
@@ -3222,6 +3279,11 @@ export function RetroOffice3D({
     () => getGraphicsQualityConfig(graphicsQuality),
     [graphicsQuality],
   );
+  // Machines that rasterize WebGL on the CPU (no GPU acceleration) cannot
+  // afford shadows, high pixel density or the HDRI sky. Detect once, before
+  // the canvas mounts, and strip those costs from the scene.
+  const softwareRenderer = useMemo(() => detectSoftwareWebGL(), []);
+  const lightweightScene = softwareRenderer || graphicsQuality === "low";
   const setGraphicsQuality = useCallback((quality: GraphicsQuality) => {
     setGraphicsQualityState(quality);
     saveGraphicsQuality(quality);
@@ -5848,14 +5910,18 @@ export function RetroOffice3D({
           <SceneErrorBoundary>
           <Canvas
             key={canvasResetKey}
-            dpr={[0.85, graphicsQualityConfig.maxDpr]}
+            dpr={
+              lightweightScene ? [0.7, 1] : [0.85, graphicsQualityConfig.maxDpr]
+            }
             camera={{
               position: CAM_POS,
               fov: SCENE_CAMERA_FOV,
               near: 0.3,
               far: 320,
             }}
-            shadows={{ type: THREE.PCFShadowMap }}
+            shadows={
+              lightweightScene ? false : { type: THREE.PCFShadowMap }
+            }
             gl={{
               antialias: true,
               powerPreference: "default",
@@ -5870,7 +5936,13 @@ export function RetroOffice3D({
           >
             {/* Ensure camera looks at the active office target after mount. */}
             <CameraRig target={cameraTarget} />
-            <AdaptiveDprController maxDpr={graphicsQualityConfig.maxDpr} />
+            <AdaptiveDprController
+              maxDpr={lightweightScene ? 1 : graphicsQualityConfig.maxDpr}
+            />
+            <PerfWatchdog
+              enabled={renderMode === "3d" && !lightweightScene}
+              onSlow={onPerformanceFallback}
+            />
 
             {/* Orbit / pan / zoom controls — disabled while follow cam is active or while editing furniture. */}
             <OrbitControls
@@ -5921,6 +5993,7 @@ export function RetroOffice3D({
             <SceneAtmosphere
               config={graphicsQualityConfig}
               remoteOfficeEnabled={remoteOfficeEnabled}
+              disableEnvironment={lightweightScene}
             />
 
             {/* Post-processing: AO, bloom, vignette, filmic tone mapping. */}
