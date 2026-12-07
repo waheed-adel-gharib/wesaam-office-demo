@@ -3290,15 +3290,13 @@ export function RetroOffice3D({
     () => ({ pos: CAM_POS, target: cameraTarget, zoom: cameraZoom }),
     [CAM_POS, cameraTarget, cameraZoom]
   );
+  // Remounting the WebGL canvas throws away the whole scene and rebuilds it,
+  // which on a software rasterizer costs tens of seconds. Only remount when
+  // the world itself changes (local/remote office, camera recenter), never for
+  // gateway status or agent count — the scene reads both through refs.
   const canvasResetKey = useMemo(
-    () =>
-      [
-        remoteOfficeEnabled ? "remote" : "local",
-        gatewayStatus ?? "unknown",
-        String(agents.length),
-        String(officeCenterSignal),
-      ].join(":"),
-    [agents.length, gatewayStatus, officeCenterSignal, remoteOfficeEnabled],
+    () => [remoteOfficeEnabled ? "remote" : "local", String(officeCenterSignal)].join(":"),
+    [officeCenterSignal, remoteOfficeEnabled],
   );
   // New Idea 7: heatmap mode.
   const [heatmapMode, setHeatmapMode] = useState(false);
@@ -3320,6 +3318,13 @@ export function RetroOffice3D({
   // the agents are present, so nobody stares at an empty room while it boots.
   const [sceneReady, setSceneReady] = useState(false);
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  // Hard cap on the loading screen, kept outside the canvas so a canvas
+  // remount cannot restart the countdown.
+  useEffect(() => {
+    if (sceneReady) return;
+    const timer = window.setTimeout(() => setSceneReady(true), 40000);
+    return () => window.clearTimeout(timer);
+  }, [sceneReady]);
   const graphicsQualityConfig = useMemo(
     () => getGraphicsQualityConfig(graphicsQuality),
     [graphicsQuality],
