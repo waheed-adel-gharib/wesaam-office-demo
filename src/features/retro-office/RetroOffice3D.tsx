@@ -912,6 +912,7 @@ function useAgentTick(
   const renderAgentsRef = useRef<RenderAgent[]>([]);
   const renderAgentLookupRef = useRef<Map<string, RenderAgent>>(new Map());
   const deskByAgentRef = useRef<Map<string, number>>(new Map());
+  const debugInstanceIdRef = useRef(Math.random().toString(36).slice(2, 7));
   const gymByAgentRef = useRef<Map<string, number>>(new Map());
   const qaByAgentRef = useRef<Map<string, number>>(new Map());
   const stickyUntilRef = useRef<Map<string, number>>(new Map());
@@ -1129,6 +1130,19 @@ function useAgentTick(
       }
       // An agent that has a desk (explicit assignment or the seat-on-load
       // fallback) holds at that desk instead of wandering the floor.
+      }
+      if (typeof globalThis !== "undefined") {
+        const g = globalThis as unknown as Record<string, any>;
+        const nowMs = Date.now();
+        if (!g.__officeDebugAt || nowMs - g.__officeDebugAt > 800) {
+          g.__officeDebugAt = nowMs;
+          g.__officeDebug = g.__officeDebug || {};
+          g.__officeDebug[debugInstanceIdRef.current] = {
+            agents: agents.length,
+            desks: deskLocations.length,
+            map: Array.from(deskByAgentRef.current.entries()),
+          };
+        }
       }
       const explicitDeskHold =
         Boolean(deskHoldByAgentId[agent.id]) || deskByAgentRef.current.has(agent.id);
