@@ -5984,8 +5984,10 @@ export function RetroOffice3D({
             <AdaptiveDprController
               maxDpr={lightweightScene ? 1 : graphicsQualityConfig.maxDpr}
             />
+            {/* Slow frame rates are handled by the lighter scene, not by
+                dropping to the pixel office: the 3D view stays on screen. */}
             <PerfWatchdog
-              enabled={renderMode === "3d"}
+              enabled={false}
               onSlow={onPerformanceFallback}
             />
             <SceneReadySignal
