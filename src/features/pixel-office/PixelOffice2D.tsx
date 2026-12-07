@@ -210,16 +210,16 @@ export function PixelOffice2D(props: PixelOffice2DProps) {
           {officeTitleLoaded ? officeTitle : ""}
         </div>
         <div className="rounded-md border border-black/25 bg-[#11131c]/70 px-2 py-1.5 text-[10px] font-mono text-white/70 backdrop-blur-sm">
-          2D PIXEL
+          المكتب
         </div>
         <div className="flex items-center gap-2 rounded-md border border-black/25 bg-[#11131c]/70 px-2 py-1.5 text-[10px] font-mono backdrop-blur-sm">
-          <span className="text-emerald-300/85">{workingCount} working</span>
+          <span className="text-emerald-300/85">{workingCount} شغال</span>
           <span className="text-white/25">·</span>
-          <span className="text-amber-300/85">{idleCount} idle</span>
+          <span className="text-amber-300/85">{idleCount} متاح</span>
           {errorCount > 0 ? (
             <>
               <span className="text-white/25">·</span>
-              <span className="text-rose-300/85">{errorCount} error</span>
+              <span className="text-rose-300/85">{errorCount} خطأ</span>
             </>
           ) : null}
         </div>
@@ -234,7 +234,7 @@ export function PixelOffice2D(props: PixelOffice2DProps) {
             className="flex h-7 items-center justify-center gap-1 rounded-md border border-cyan-500/35 bg-[#071018]/92 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-200 transition-all backdrop-blur-sm hover:border-cyan-400/55 hover:text-white"
           >
             <UserPlus size={12} />
-            <span>Add</span>
+            <span>إضافة</span>
           </button>
         ) : null}
         <div
@@ -247,7 +247,7 @@ export function PixelOffice2D(props: PixelOffice2DProps) {
           }`}
           title={`Runtime: ${activeAdapterType} (${gatewayStatus})`}
         >
-          {activeAdapterType} • {gatewayStatus}
+          {gatewayStatus === "connected" ? "متصل" : gatewayStatus === "connecting" ? "جاري الاتصال" : "غير متصل"}
         </div>
         <button
           onClick={() => onRenderModeChange("3d")}
@@ -273,7 +273,7 @@ export function PixelOffice2D(props: PixelOffice2DProps) {
       {/* Controls hint — bottom center (event console and chat own the corners). */}
       <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 pointer-events-none select-none">
         <div className="rounded-full bg-black/50 px-3 py-1 text-[10px] font-mono text-white/55 backdrop-blur-sm">
-          drag to pan · scroll to zoom · click an agent to chat
+          اسحب للتحريك · مرر للتكبير · اضغط على وكيل للمحادثة
         </div>
       </div>
 
