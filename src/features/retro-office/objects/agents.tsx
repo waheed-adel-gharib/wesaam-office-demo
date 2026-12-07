@@ -118,6 +118,7 @@ export const AgentModel = memo(function AgentModel({
   const awayBubbleRef = useRef<THREE.Group>(null);
   const bodyMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const pos = useRef(new THREE.Vector3(0, 0, 0));
+  const snappedRef = useRef(false);
   const resolvedAppearance = useMemo(
     () => appearance ?? createDefaultAgentAvatarProfile(agentId),
     [agentId, appearance],
@@ -131,8 +132,9 @@ export const AgentModel = memo(function AgentModel({
 
     const [wx, , wz] = toWorld(agent.x, agent.y);
     pos.current.set(wx, 0, wz);
-    if (groupRef.current.position.distanceToSquared(pos.current) > 25) {
+    if (!snappedRef.current) {
       groupRef.current.position.copy(pos.current);
+      snappedRef.current = true;
     } else {
       groupRef.current.position.lerp(pos.current, 0.15);
     }
