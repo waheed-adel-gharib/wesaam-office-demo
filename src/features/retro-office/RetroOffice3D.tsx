@@ -1128,9 +1128,6 @@ function useAgentTick(
         );
         nextQaRef.current += 1;
       }
-      // An agent that has a desk (explicit assignment or the seat-on-load
-      // fallback) holds at that desk instead of wandering the floor.
-      }
       if (typeof globalThis !== "undefined") {
         const g = globalThis as unknown as Record<string, any>;
         const nowMs = Date.now();
