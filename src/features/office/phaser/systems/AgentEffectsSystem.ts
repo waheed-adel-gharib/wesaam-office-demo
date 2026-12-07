@@ -108,7 +108,9 @@ export class AgentEffectsSystem {
             this.navGrid,
           );
         } else {
-          // Fallback: no grid available, stay put.
+          // No nav grid for this map: place the avatar on its zone instead of
+          // leaving it stacked at the map origin where nobody can see it.
+          entry.sprite.setPosition(target.x, target.y);
           entry.path = [];
         }
         entry.pathIndex = 0;
