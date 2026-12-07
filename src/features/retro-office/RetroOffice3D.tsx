@@ -1130,16 +1130,13 @@ function useAgentTick(
       }
       if (typeof globalThis !== "undefined") {
         const g = globalThis as unknown as Record<string, any>;
-        const nowMs = Date.now();
-        if (!g.__officeDebugAt || nowMs - g.__officeDebugAt > 800) {
-          g.__officeDebugAt = nowMs;
-          g.__officeDebug = g.__officeDebug || {};
-          g.__officeDebug[debugInstanceIdRef.current] = {
-            agents: agents.length,
-            desks: deskLocations.length,
-            map: Array.from(deskByAgentRef.current.entries()),
-          };
-        }
+        g.__officeDebug = g.__officeDebug || {};
+        g.__officeDebug[debugInstanceIdRef.current] = {
+          agents: agents.length,
+          desks: deskLocations.length,
+          map: Array.from(deskByAgentRef.current.entries()),
+          ids: agents.map((a) => a.id),
+        };
       }
       const explicitDeskHold =
         Boolean(deskHoldByAgentId[agent.id]) || deskByAgentRef.current.has(agent.id);
