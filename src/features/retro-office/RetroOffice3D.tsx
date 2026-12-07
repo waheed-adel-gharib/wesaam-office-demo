@@ -1130,13 +1130,16 @@ function useAgentTick(
       // An agent that has a desk (explicit assignment or the seat-on-load
       // fallback) holds at that desk instead of wandering the floor.
       if (typeof globalThis !== "undefined") {
-        (globalThis as unknown as Record<string, unknown>).__officeDebug = {
-          desks: deskLocations.length,
-          assigned: deskByAgentRef.current.size,
-          agent: agent.id,
-          desk: deskByAgentRef.current.get(agent.id) ?? null,
-          status: agent.status,
-        };
+        const g = globalThis as unknown as Record<string, any>;
+        const nowMs = Date.now();
+        if (!g.__officeDebugAt || nowMs - g.__officeDebugAt > 1000) {
+          g.__officeDebugAt = nowMs;
+          g.__officeDebug = {
+            desks: deskLocations.length,
+            map: Array.from(deskByAgentRef.current.entries()),
+            current: { agent: agent.id, desk: deskByAgentRef.current.get(agent.id) ?? null },
+          };
+        }
       }
       const explicitDeskHold =
         Boolean(deskHoldByAgentId[agent.id]) || deskByAgentRef.current.has(agent.id);
