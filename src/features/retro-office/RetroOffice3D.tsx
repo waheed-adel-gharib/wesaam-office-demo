@@ -879,6 +879,47 @@ function PerfWatchdog({
   return null;
 }
 
+/**
+ * Signals that the office is worth showing: the renderer has produced frames
+ * and the agents have arrived. Caps the wait so a quiet office never stays
+ * behind the loading screen.
+ */
+function SceneReadySignal({
+  agentsRef,
+  minAgents,
+  onReady,
+  timeoutMs = 20000,
+}: {
+  agentsRef: RefObject<RenderAgent[]>;
+  minAgents: number;
+  onReady: () => void;
+  timeoutMs?: number;
+}) {
+  const framesRef = useRef(0);
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      onReady();
+    }, timeoutMs);
+    return () => window.clearTimeout(timer);
+  }, [onReady, timeoutMs]);
+
+  useFrame(() => {
+    if (doneRef.current) return;
+    framesRef.current += 1;
+    if (framesRef.current < 8) return;
+    if (agentsRef.current.length >= minAgents) {
+      doneRef.current = true;
+      onReady();
+    }
+  });
+
+  return null;
+}
+
 function AdaptiveDprController({ maxDpr: maxDprCap = 1.5 }: { maxDpr?: number }) {
   const { gl, setDpr } = useThree();
   const currentDprRef = useRef(1.25);
@@ -3275,6 +3316,10 @@ export function RetroOffice3D({
   const [graphicsQuality, setGraphicsQualityState] = useState<GraphicsQuality>(() =>
     resolveInitialGraphicsQuality(),
   );
+  // The office shows a loading screen until the 3D scene has drawn frames and
+  // the agents are present, so nobody stares at an empty room while it boots.
+  const [sceneReady, setSceneReady] = useState(false);
+  const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const graphicsQualityConfig = useMemo(
     () => getGraphicsQualityConfig(graphicsQuality),
     [graphicsQuality],
@@ -5943,6 +5988,11 @@ export function RetroOffice3D({
               enabled={renderMode === "3d"}
               onSlow={onPerformanceFallback}
             />
+            <SceneReadySignal
+              agentsRef={renderAgentsRef}
+              minAgents={Math.max(agents.length, 1)}
+              onReady={handleSceneReady}
+            />
 
             {/* Orbit / pan / zoom controls — disabled while follow cam is active or while editing furniture. */}
             <OrbitControls
@@ -6569,6 +6619,49 @@ export function RetroOffice3D({
           </SceneErrorBoundary>
         ) : null}
       </div>
+
+      {!sceneReady ? (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 30,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 18,
+            background: "#1a1008",
+            color: "#f4e6d2",
+            fontFamily: "inherit",
+          }}
+        >
+          <div style={{ fontSize: 20, letterSpacing: 1 }}>بنجهّز المكتب...</div>
+          <div
+            style={{
+              width: 220,
+              height: 6,
+              borderRadius: 999,
+              background: "rgba(244,230,210,0.18)",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                width: "40%",
+                height: "100%",
+                borderRadius: 999,
+                background: "#e8b96a",
+                animation: "officeLoadingSlide 1.2s ease-in-out infinite",
+              }}
+            />
+          </div>
+          <div style={{ fontSize: 12, opacity: 0.6 }}>
+            Preparing the office, one moment...
+          </div>
+          <style>{`@keyframes officeLoadingSlide { 0% { transform: translateX(-100%);} 100% { transform: translateX(350%);} }`}</style>
+        </div>
+      ) : null}
 
       {/* New Idea 2: Camera preset buttons — top left. */}
       {!readOnly && !immersiveOverlayActive ? (
