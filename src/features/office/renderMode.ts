@@ -1,7 +1,7 @@
 // Office renderer preference: immersive 3D scene vs. lightweight 2D pixel scene.
 // Persisted in localStorage so the choice survives reloads.
 
-import { detectSoftwareWebGL } from "@/features/retro-office/core/graphicsQuality";
+import { hasWebGLContext } from "@/features/retro-office/core/graphicsQuality";
 
 export type OfficeRenderMode = "3d" | "2d";
 
@@ -40,12 +40,13 @@ export const loadStoredOfficeRenderMode = (): OfficeRenderMode | null => {
 };
 
 /**
- * The mode the office should boot with: the user's stored choice, or a
- * hardware-appropriate default. Machines that rasterize WebGL in software
- * cannot drive the 3D pipeline smoothly, so they default to the pixel office.
+ * The mode the office should boot with: the user's stored choice, or 3D when
+ * the browser can create a WebGL context. The 3D scene sheds shadows, HDRI
+ * and pixel density on software renderers, and the in-scene watchdog drops to
+ * the pixel office if the frame rate is unusable.
  */
 export const resolveInitialOfficeRenderMode = (): OfficeRenderMode =>
-  loadStoredOfficeRenderMode() ?? (detectSoftwareWebGL() ? "2d" : "3d");
+  loadStoredOfficeRenderMode() ?? (hasWebGLContext() ? "3d" : "2d");
 
 export const saveOfficeRenderMode = (mode: OfficeRenderMode) => {
   if (typeof window === "undefined") return;

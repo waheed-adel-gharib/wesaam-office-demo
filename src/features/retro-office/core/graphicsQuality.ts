@@ -122,6 +122,29 @@ export const isSoftwareWebGLRenderer = (
   }
 };
 
+
+/**
+ * True when the browser can create a WebGL context at all. Software
+ * rasterizers still count: the office renders a lighter 3D scene on them and
+ * falls back to 2D only if the frame rate is unusable.
+ */
+export const hasWebGLContext = (): boolean => {
+  if (typeof document === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context =
+      canvas.getContext("webgl2") ??
+      (canvas.getContext("webgl") as WebGLRenderingContext | null);
+    if (!context) return false;
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 let softwareWebGLProbe: boolean | null = null;
 
 /**
