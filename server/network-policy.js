@@ -66,6 +66,10 @@ const isPublicHost = (host) => {
 const assertPublicHostAllowed = ({ host, studioAccessToken }) => {
   if (!isPublicHost(host)) return;
 
+  // Public demo deployments (visual demo only, no secrets, bundled demo gateway)
+  // opt in explicitly instead of using a Studio access token.
+  if (String(process.env.HERMES3D_PUBLIC_DEMO ?? "").trim() === "1") return;
+
   const token = String(studioAccessToken ?? "").trim();
   if (token) return;
 

@@ -9,6 +9,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22.23.5"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: HERMES3D_PUBLIC_DEMO
+        value: "1"
       - key: NODE_ENV
         value: production
       - key: NEXT_TELEMETRY_DISABLED
