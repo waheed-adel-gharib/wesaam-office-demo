@@ -8,35 +8,22 @@ const ADAPTER_PORT = parseInt(process.env.DEMO_ADAPTER_PORT || "18789", 10);
 const MAIN_KEY = "main";
 const MODELS = [{ id: "demo/mock-office", name: "Mock Office", provider: "demo" }];
 
-const agents = new Map([
+const agents = new Map(
   [
-    "demo-orchestrator",
-    {
-      id: "demo-orchestrator",
-      name: "سامي",
-      role: "Orchestrator",
-      workspace: "/demo/orchestrator",
-    },
-  ],
-  [
-    "demo-researcher",
-    {
-      id: "demo-researcher",
-      name: "كريم",
-      role: "Research",
-      workspace: "/demo/research",
-    },
-  ],
-  [
-    "demo-builder",
-    {
-      id: "demo-builder",
-      name: "عمر",
-      role: "Builder",
-      workspace: "/demo/builder",
-    },
-  ],
-]);
+    ["demo-orchestrator", "سامي", "مدير", "orchestrator"],
+    ["demo-marketing", "كريم", "تسويق", "marketing"],
+    ["demo-content", "عمر", "محتوى", "content"],
+    ["demo-sales", "سيد", "مبيعات", "sales"],
+    ["demo-support", "أحمد", "خدمة عملاء", "support"],
+    ["demo-design", "منى", "تصميم", "design"],
+    ["demo-office", "محمد", "مكتب", "office"],
+    ["demo-assistant", "هالة", "مساعد", "assistant"],
+    ["demo-finance", "علي", "مالية", "finance"],
+  ].map(([id, name, role, workspace]) => [
+    id,
+    { id, name, role, workspace: `/demo/${workspace}` },
+  ]),
+);
 
 const files = new Map();
 const sessionSettings = new Map();
