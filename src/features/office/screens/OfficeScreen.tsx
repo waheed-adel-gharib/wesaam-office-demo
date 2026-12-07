@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { MessageSquare, ChevronDown, ChevronLeft, ChevronRight, Mic } from "lucide-react";
 import { RetroOffice3D } from "@/features/retro-office/RetroOffice3D";
+import { SceneErrorBoundary } from "@/features/office/SceneErrorBoundary";
 import type { OfficeAgent } from "@/features/retro-office/core/types";
 import { PixelOffice2D } from "@/features/pixel-office/PixelOffice2D";
 import {
@@ -1078,6 +1079,12 @@ export function OfficeScreen({
   const handleOfficeRenderModeChange = useCallback((mode: OfficeRenderMode) => {
     saveOfficeRenderMode(mode);
     setOfficeRenderMode(mode);
+  }, []);
+  // If the 3D scene throws (WebGL unavailable, GPU reset, bad asset), show the
+  // lightweight 2D office for the rest of the session instead of a blank page.
+  const [sceneCrashed, setSceneCrashed] = useState(false);
+  const handleSceneCrash = useCallback(() => {
+    setSceneCrashed(true);
   }, []);
   const [kanbanInstallPromptOpen, setKanbanInstallPromptOpen] = useState(false);
   const [kanbanInstallProgress, setKanbanInstallProgress] = useState<{
@@ -4511,7 +4518,7 @@ export function OfficeScreen({
             HERMES3D
           </p>
         </div>
-        ) : officeRenderMode === "2d" ? (
+        ) : officeRenderMode === "2d" || sceneCrashed ? (
         <PixelOffice2D
           agents={allVisibleAgents}
           animationState={officeAnimationState}
@@ -4577,6 +4584,7 @@ export function OfficeScreen({
           }}
         />
         ) : (
+        <SceneErrorBoundary onError={handleSceneCrash}>
         <RetroOffice3D
           agents={allVisibleAgents}
           storageNamespace={activeFloor.id}
@@ -4725,6 +4733,7 @@ export function OfficeScreen({
             void taskBoard.refreshCronJobs();
           }}
         />
+        </SceneErrorBoundary>
         )}
         {jukeboxOpen ? (
           soundhermesReady ? (

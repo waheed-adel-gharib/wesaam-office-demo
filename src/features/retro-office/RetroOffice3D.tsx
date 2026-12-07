@@ -1120,7 +1120,10 @@ function useAgentTick(
         );
         nextQaRef.current += 1;
       }
-      const explicitDeskHold = Boolean(deskHoldByAgentId[agent.id]);
+      // An agent that has a desk (explicit assignment or the seat-on-load
+      // fallback) holds at that desk instead of wandering the floor.
+      const explicitDeskHold =
+        Boolean(deskHoldByAgentId[agent.id]) || deskByAgentRef.current.has(agent.id);
       const explicitGymHold = Boolean(gymHoldByAgentId[agent.id]);
       const explicitSmsBoothHold = Boolean(smsBoothHoldByAgentId[agent.id]);
       const explicitPhoneBoothHold = Boolean(phoneBoothHoldByAgentId[agent.id]);
@@ -5804,7 +5807,7 @@ export function RetroOffice3D({
             shadows={{ type: THREE.PCFShadowMap }}
             gl={{
               antialias: true,
-              powerPreference: "high-performance",
+              powerPreference: "default",
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.0,
             }}
