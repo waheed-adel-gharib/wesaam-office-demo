@@ -5940,7 +5940,7 @@ export function RetroOffice3D({
               maxDpr={lightweightScene ? 1 : graphicsQualityConfig.maxDpr}
             />
             <PerfWatchdog
-              enabled={renderMode === "3d" && !lightweightScene}
+              enabled={renderMode === "3d"}
               onSlow={onPerformanceFallback}
             />
 
