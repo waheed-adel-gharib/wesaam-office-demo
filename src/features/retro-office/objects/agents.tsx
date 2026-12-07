@@ -131,7 +131,11 @@ export const AgentModel = memo(function AgentModel({
 
     const [wx, , wz] = toWorld(agent.x, agent.y);
     pos.current.set(wx, 0, wz);
-    groupRef.current.position.lerp(pos.current, 0.15);
+    if (groupRef.current.position.distanceToSquared(pos.current) > 25) {
+      groupRef.current.position.copy(pos.current);
+    } else {
+      groupRef.current.position.lerp(pos.current, 0.15);
+    }
     if (typeof globalThis !== "undefined") {
       const g = globalThis as unknown as Record<string, any>;
       g.__avatarPos = g.__avatarPos || {};
